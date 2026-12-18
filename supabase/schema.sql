@@ -19,3 +19,9 @@ create policy "notifications own or admin read" on public.portal_notifications f
 create policy "employee marks own notifications" on public.portal_notifications for update to authenticated using(employee_id=auth.uid()) with check(employee_id=auth.uid());
 create policy "admin creates notifications" on public.portal_notifications for insert to authenticated with check((auth.jwt()->'app_metadata'->>'role')='admin');
 -- Before launch, separate payout account/CNIC data into a private table with admin-only read policy.
+
+create table public.payout_details(id uuid primary key default gen_random_uuid(),appeal_id uuid not null unique references public.commission_appeals(id),employee_id uuid not null references public.profiles(id),method text not null check(method in('Easypaisa','JazzCash','Bank transfer')),full_name text not null,account_number text not null,cnic text not null,submitted_at timestamptz not null default now());
+alter table public.payout_details enable row level security;
+create policy "employee submits payout details for own requested appeal" on public.payout_details for insert to authenticated with check(employee_id=auth.uid() and exists(select 1 from public.commission_appeals a where a.id=appeal_id and a.employee_id=auth.uid() and a.status='Payment details requested'));
+create policy "employee and admin read payout details" on public.payout_details for select to authenticated using(employee_id=auth.uid() or (auth.jwt()->'app_metadata'->>'role')='admin');
+create policy "admin updates payout details" on public.payout_details for update to authenticated using((auth.jwt()->'app_metadata'->>'role')='admin') with check((auth.jwt()->'app_metadata'->>'role')='admin');
