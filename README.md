@@ -21,24 +21,13 @@ A responsive React + TypeScript + Vite employee workspace backed by Supabase Aut
 4. Create the owner/admin Auth account first. Use the local-only admin bootstrap script described below to set its trusted `app_metadata.role=admin` and database profile role. Never grant admin role from user-editable metadata.
 5. Copy `.env.example` to `.env.local`; enter Supabase URL and publishable/anon key.
 6. Run `npm install`, `npm run dev`; production build: `npm run build`.
-7. Deploy the generated `dist/` to your hosting provider. Set the same Vite environment variables in its build settings.
+7. Deploy the generated `dist` directory to your hosting document root.
 
-## Admin bootstrap
-Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `ADMIN_EMAIL` in a **local, private shell only**, then run `node scripts/set-admin.mjs`. The script updates trusted Auth app metadata and the profile role. Do not put the service-role key in `.env.local` for Vite, GitHub Actions, or client-side code. Do not commit real secrets.
+## Hosting deployment
+The GitHub Actions workflow `.github/workflows/deploy-infinityfree.yml` builds the app and uploads `dist/` to the configured InfinityFree FTP directory. Configure repository Actions secrets: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, and `FTP_SERVER_DIR`.
 
-## Employee workflow
-Employee finds a genuinely interested client → sends company/client info PDF and confirms interest → collects complete discovery brief → registers client in portal → management reviews and contacts client → management confirms scope, price, timeline and project-specific commission → development team delivers → management marks lead Completed / Closed → employee submits appeal → management verifies and approves/rejects → if approved, management requests payout details → employee submits full name, CNIC and Easypaisa/JazzCash/bank account → management transfers externally and records actual amount/date → portal marks Paid and notifies employee.
+## Production portal
+- Website: https://teambnbportal.site.je/
+- Admin sign-in: https://teambnbportal.site.je/admin
+- Supabase project: https://supabase.com/dashboard/project/painwsdsqalsuashdrpw
 
-## Commission policy
-Default company policy communicated to employees: **20% commission on the agreed eligible project amount**, subject to written project-specific terms. Management should enter the final agreed commission amount in the lead record once the project is officially finalized. Payment is after successful completion/delivery and management verification, not automatically on initial deposit. Portal is a tracking/approval ledger; it does not initiate money transfers to wallets or banks.
-
-## Security notes — review before production
-- RLS is enabled on all tables. Employees see only their own leads, appeals and notifications; admin role is derived from trusted Auth `app_metadata`, not user-editable `user_metadata`.
-- Payout submission uses a database RPC that validates the logged-in employee, appeal ownership and requested-details status. CNIC/account information is admin-readable only; it is not selectable by employees.
-- Run RLS tests with separate admin and employee accounts before accepting real leads or CNIC details. Keep the database service-role secret server-side/local only.
-- Employee IDs are unique but currently entered at sign-up; management must check assigned ID before activating. For stronger onboarding, implement invite codes / pre-created employee records before opening sign-up.
-- Add a data-retention and privacy notice before collecting sensitive financial identifiers; limit admin access to trusted management.
-- SQL file is a fresh-project initial schema. Do not run it again on an already initialized database without migration review.
-
-## Important
-This repository contains the implementation and SQL foundation. Supabase connection, owner/admin bootstrap, live hosting, production security testing and end-to-end account workflow must still be performed in the actual Supabase/hosting accounts; code commits alone do not deploy or activate the portal.
