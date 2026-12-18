@@ -13,7 +13,7 @@ alter table public.leads
   add column if not exists commission_paid_at timestamptz;
 
 revoke update on public.profiles from authenticated;
-grant update(payout_method,payout_full_name,payout_account_number,payout_cnic,payout_bank_name,payout_submitted_at) on public.profiles to authenticated;
+grant update(payout_method,payout_full_name,payout_account_number,payout_cnic,payout_bank_name,payout_submitted_at,role,status) on public.profiles to authenticated;
 drop policy if exists "employee updates own payout profile" on public.profiles;
 create policy "employee updates own payout profile" on public.profiles
 for update to authenticated
