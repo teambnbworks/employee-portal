@@ -34,3 +34,6 @@ grant select,insert,update on public.payout_details to authenticated;
 grant select on public.portal_notifications to authenticated;
 revoke update on public.portal_notifications from authenticated;
 grant update(read_at) on public.portal_notifications to authenticated;
+
+drop policy if exists "employee appeals completed own lead once" on public.commission_appeals;
+create policy "employee appeals completed own lead once" on public.commission_appeals for insert to authenticated with check(employee_id=auth.uid() and amount>0 and exists(select 1 from public.profiles p where p.id=auth.uid() and p.status='active') and exists(select 1 from public.leads l where l.id=lead_id and l.employee_id=auth.uid() and l.status='Completed / Closed' and l.commission_amount>0 and l.commission_amount=amount) and not exists(select 1 from public.commission_appeals a where a.employee_id=auth.uid() and a.created_at>=date_trunc('day',now())));
