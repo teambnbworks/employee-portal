@@ -5,7 +5,7 @@ React + TypeScript + Vite portal UI for employee login, client lead registration
 1. Create a dedicated Supabase project (do not reuse BellnBuy's database).
 2. Run supabase/schema.sql in Supabase SQL Editor.
 3. Configure email/password auth.
-4. Set trusted app_metadata.role=admin on your owner account using a server-side Supabase Admin API only. Never let users assign their own admin role.
+4. Set trusted app_metadata.role=admin on your owner account using a server-side Supabase Admin API only, and set that account's profiles.role to admin in the database. Never let users assign themselves admin.
 5. Set employee profiles to status=active and assign unique Employee IDs before granting access.
 6. Copy .env.example to .env.local and set Supabase URL + publishable/anon key. Never expose service_role keys in frontend.
 7. npm install; npm run dev; npm run build.
