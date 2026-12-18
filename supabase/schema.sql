@@ -24,3 +24,13 @@ create policy "employee and admin read appeals" on public.commission_appeals for
 create policy "no direct payout details insert" on public.payout_details for insert to authenticated with check(false);create policy "admin reads payout details" on public.payout_details for select to authenticated using(public.is_portal_admin());create policy "admin updates payout details" on public.payout_details for update to authenticated using(public.is_portal_admin()) with check(public.is_portal_admin());
 create policy "employee reads own notifications" on public.portal_notifications for select to authenticated using(employee_id=auth.uid() or public.is_portal_admin());create policy "employee marks own notifications read" on public.portal_notifications for update to authenticated using(employee_id=auth.uid()) with check(employee_id=auth.uid());
 -- Notifications are created only by trusted database triggers. Bootstrap owner: set profiles.role=admin AND trusted auth app_metadata.role=admin server-side. Never expose service_role key in frontend.
+
+-- Explicit API grants paired with the RLS policies above.
+grant select on public.profiles to authenticated;
+grant update on public.profiles to authenticated;
+grant select,insert,update on public.leads to authenticated;
+grant select,insert,update on public.commission_appeals to authenticated;
+grant select,insert,update on public.payout_details to authenticated;
+grant select on public.portal_notifications to authenticated;
+revoke update on public.portal_notifications from authenticated;
+grant update(read_at) on public.portal_notifications to authenticated;
