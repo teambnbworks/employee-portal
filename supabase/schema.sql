@@ -111,5 +111,6 @@ begin
   delete from auth.users where id = p_employee_id;
 end;
 $$;
-revoke all on function public.admin_delete_employee(uuid) from public;
+revoke all on function public.portal_autoconfirm_email() from public, anon, authenticated;
+revoke all on function public.admin_delete_employee(uuid) from public, anon, authenticated;
 grant execute on function public.admin_delete_employee(uuid) to authenticated;
